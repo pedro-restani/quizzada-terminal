@@ -9,19 +9,54 @@ import 'package:quizzada_terminal/data/fake_quiz_service.dart';
 import 'package:quizzada_terminal/data/servidor_indisponivel_exception.dart';
 
 Future<void> main() async {
-  // Criando as perguntas
-  final servico = FakeQuizService(falhasAntesDeResponder: 5);
+  // Criando o servidor fictício
+  final servico = FakeQuizService();
+
+  // Coletando o nome do jogador principal
+  String nome = '';
+
+  while (nome.isEmpty) {
+    stdout.write('Seu nome: ');
+    String? entrada = stdin.readLineSync();
+
+    if (entrada == null) {
+      print('\nEntrada encerrada. Partida cancelada.');
+      return;
+    }
+
+    nome = entrada.trim();
+
+    if (nome.isEmpty) {
+      print('O nome não pode estar vazio. Tente novamente.');
+    }
+  }
+
+  final jogadores = <Jogador>[Jogador(nome: nome)];
+
+  // Simulando entrada de outros jogadores na partida
+  print('\nSala aberta. Esperando os outros jogadores...');
+
+  await for (final nomeJogador in servico.jogadoresEntrando()) {
+    jogadores.add(Jogador(nome: nomeJogador));
+
+    print('$nomeJogador entrou (${jogadores.length} na sala)');
+  }
+
+  // Perguntas
   List<Map<String, dynamic>>? dadosPerguntas;
   List<Map<String, dynamic>>? dadosRanking;
   final cronometro = Stopwatch();
 
-  for (int tentativa = 1; tentativa <= 3; tentativa++){
+  for (int tentativa = 1; tentativa <= 3; tentativa++) {
     cronometro.reset();
     cronometro.start();
 
     try {
       print('Carregando perguntas e ranking... (tentativa $tentativa)');
-      final resultados = await Future.wait([servico.buscarPerguntas(), servico.buscarRanking(),]);
+      final resultados = await Future.wait([
+        servico.buscarPerguntas(),
+        servico.buscarRanking(),
+      ]);
       cronometro.stop();
       dadosPerguntas = resultados[0];
       dadosRanking = resultados[1];
@@ -32,61 +67,13 @@ Future<void> main() async {
       print('Erro: $e');
     }
   }
-  
-  if (dadosPerguntas == null || dadosRanking == null){
+
+  if (dadosPerguntas == null || dadosRanking == null) {
     print('Não foi possível carregar as perguntas. Encerrando jogo.');
     return;
   }
 
   final perguntas = dadosPerguntas.map(Pergunta.fromMap).toList();
-
-  // Coletando o número de jogadores
-  int? quantidadeJogadores;
-
-  print("");
-
-  while (quantidadeJogadores == null) {
-    stdout.write("Quantos jogadores participarão? ");
-    String? entrada = stdin.readLineSync();
-
-    if (entrada == null) {
-      print("\nEntrada encerrada. Partida cancelada. ");
-      return;
-    }
-
-    int? quantidade = int.tryParse(entrada.trim());
-
-    if (quantidade != null && quantidade >= 1) {
-      quantidadeJogadores = quantidade;
-    } else {
-      print("Informe um número inteiro igual ou superior a 1.");
-    }
-  }
-
-  // Coletando o nome de cada jogador
-  final jogadores = <Jogador>[];
-
-  for (int i = 0; i < quantidadeJogadores; i++) {
-    String nome = '';
-
-    while (nome.isEmpty) {
-      stdout.write('Nome do jogador ${i + 1}: ');
-      String? entrada = stdin.readLineSync();
-
-      if (entrada == null) {
-        print('\nEntrada encerrada. Partida cancelada.');
-        return;
-      }
-
-      nome = entrada.trim();
-
-      if (nome.isEmpty) {
-        print('O nome não pode estar vazio. Tente novamente.');
-      }
-    }
-
-    jogadores.add(Jogador(nome: nome));
-  }
 
   // Coletando o nível de dificuldade selecionado
   int? opcaoDificuldade;
