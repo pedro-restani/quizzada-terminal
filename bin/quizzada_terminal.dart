@@ -10,20 +10,30 @@ import 'package:quizzada_terminal/data/servidor_indisponivel_exception.dart';
 
 Future<void> main() async {
   // Criando as perguntas
-  final servico = FakeQuizService();
+  final servico = FakeQuizService(falhasAntesDeResponder: 5);
   List<Map<String, dynamic>>? dadosPerguntas;
+  List<Map<String, dynamic>>? dadosRanking;
+  final cronometro = Stopwatch();
 
   for (int tentativa = 1; tentativa <= 3; tentativa++){
+    cronometro.reset();
+    cronometro.start();
+
     try {
-      print('Carregando perguntas... (tentativa $tentativa)');
-      dadosPerguntas = await servico.buscarPerguntas();
+      print('Carregando perguntas e ranking... (tentativa $tentativa)');
+      final resultados = await Future.wait([servico.buscarPerguntas(), servico.buscarRanking(),]);
+      cronometro.stop();
+      dadosPerguntas = resultados[0];
+      dadosRanking = resultados[1];
+      print('Carregado em ${cronometro.elapsed.inSeconds} segundos');
       break;
     } on ServidorIndisponivelException catch (e) {
+      cronometro.stop();
       print('Erro: $e');
     }
   }
   
-  if (dadosPerguntas == null){
+  if (dadosPerguntas == null || dadosRanking == null){
     print('Não foi possível carregar as perguntas. Encerrando jogo.');
     return;
   }
