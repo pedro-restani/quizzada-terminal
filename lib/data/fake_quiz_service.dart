@@ -5,7 +5,7 @@ class FakeQuizService implements QuizService {
   final int falhasAntesDeResponder;
   int _tentativas = 0;
 
-  FakeQuizService(this.falhasAntesDeResponder);
+  FakeQuizService({this.falhasAntesDeResponder = 0});
 
   @override
   Future<List<Map<String, dynamic>>> buscarPerguntas() async {

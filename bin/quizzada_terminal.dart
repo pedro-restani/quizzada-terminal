@@ -10,7 +10,7 @@ import 'package:quizzada_terminal/data/servidor_indisponivel_exception.dart';
 
 Future<void> main() async {
   // Criando o servidor fictício
-  final servico = FakeQuizService(1);
+  final servico = FakeQuizService(falhasAntesDeResponder: 1);
 
   // Coletando o nome do jogador principal
   String nome = '';
@@ -170,7 +170,7 @@ Future<void> main() async {
   for (int i = 0; i < ranking.length; i++) {
     final jogador = ranking[i];
     String identificacao = '';
-    if (jogador.nome == jogadores.first.nome) {
+    if (identical(jogador, jogadores.first)) {
       identificacao = ' (você)';
     }
     print('${i + 1}º ${jogador.nome}: ${jogador.pontos} pontos$identificacao');
