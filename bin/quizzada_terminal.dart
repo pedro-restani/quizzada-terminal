@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:quizzada_terminal/data/quiz_service.dart';
 import 'package:quizzada_terminal/dificuldade.dart';
 import 'package:quizzada_terminal/jogador.dart';
 import 'package:quizzada_terminal/partida.dart';
@@ -7,10 +8,42 @@ import 'package:quizzada_terminal/pergunta.dart';
 import 'package:quizzada_terminal/resposta_invalida_exception.dart';
 import 'package:quizzada_terminal/data/fake_quiz_service.dart';
 import 'package:quizzada_terminal/data/servidor_indisponivel_exception.dart';
+import 'package:quizzada_terminal/data/fake_lento_quiz_service.dart';
 
 Future<void> main() async {
+  // Coletando o tipo de servidor
+  int? opcaoServidor;
+
+  print('=== Escolha do servidor ===');
+  print('1) Servidor normal');
+  print('2) Servidor lento');
+
+  while (opcaoServidor == null) {
+    stdout.write('Escolha uma opção: ');
+    String? entrada = stdin.readLineSync();
+
+    if (entrada == null) {
+      print('\nEntrada encerrada. Partida cancelada.');
+      return;
+    }
+
+    if (entrada.trim() == '1') {
+      opcaoServidor = 1;
+    } else if (entrada.trim() == '2') {
+      opcaoServidor = 2;
+    } else {
+      print('Opção inválida. Escolha 1 ou 2.');
+    }
+  }
+  print('');
+
   // Criando o servidor fictício
-  final servico = FakeQuizService(falhasAntesDeResponder: 1);
+  final QuizService servico;
+  if (opcaoServidor == 1) {
+    servico = FakeQuizService(falhasAntesDeResponder: 1);
+  } else {
+    servico = FakeLentoQuizService(falhasAntesDeResponder: 1);
+  }
 
   // Coletando o nome do jogador principal
   String nome = '';
@@ -45,7 +78,7 @@ Future<void> main() async {
       totalJogadores--;
       String nomeJogador = evento.substring(1);
       jogadoresQueSairam.add(nomeJogador);
-      print('${evento.substring(1)} saiu ($totalJogadores na sala)');
+      print('$nomeJogador saiu ($totalJogadores na sala)');
     } else {
       totalJogadores++;
       print('$evento entrou ($totalJogadores na sala)');
@@ -152,14 +185,10 @@ Future<void> main() async {
 
     partida.apresentarPergunta(pergunta, indicePergunta + 1);
 
-    final cronometroResposta = Stopwatch();
-    cronometroResposta.start();
-
     // Validando as respostas de cada pergunta
     bool respostaValida = false;
-    bool tempoEsgotado = false;
 
-    while (!respostaValida && !tempoEsgotado) {
+    while (!respostaValida) {
       try {
         int? indiceResposta = partida.validarEntrada();
 
@@ -168,25 +197,12 @@ Future<void> main() async {
           return;
         }
 
-        if (cronometroResposta.elapsed > const Duration(seconds: 15)) {
-          tempoEsgotado = true;
-          print('Tempo esgotado! Você não pontuou nessa pergunta.');
-          continue;
-        }
-
         partida.verificarResposta(pergunta, indiceResposta);
         respostaValida = true;
       } on RespostaInvalidaException catch (e) {
-        if (cronometroResposta.elapsed > const Duration(seconds: 15)) {
-          tempoEsgotado = true;
-          print('Tempo esgotado! Você não pontuou nessa pergunta.');
-        } else {
-          print(e);
-        }
+        print(e);
       }
     }
-
-    cronometroResposta.stop();
   }
 
   // Mostrando o placar final
