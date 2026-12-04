@@ -5,12 +5,12 @@ import 'pergunta.dart';
 import 'resposta_invalida_exception.dart';
 
 class Partida {
-  final List<Jogador> jogadores;
+  final Jogador jogador;
   final List<Pergunta> perguntas;
   static const List<String> itens = ['A', 'B', 'C', 'D'];
 
   // Construtor padrão
-  Partida({required this.jogadores, required this.perguntas});
+  Partida({required this.jogador, required this.perguntas});
 
   // Método que gera a interface de cada pergunta
   void apresentarPergunta(Pergunta pergunta, int numero) {
@@ -47,11 +47,7 @@ class Partida {
   }
 
   // Método que verifica se a resposta escolhida é a correta
-  void verificarResposta(
-    Jogador jogador,
-    Pergunta pergunta,
-    int indiceResposta,
-  ) {
+  void verificarResposta(Pergunta pergunta, int indiceResposta) {
     if (pergunta.indiceCorreto == indiceResposta) {
       jogador.pontos += pergunta.dificuldade.pontos;
       jogador.acertos++;
@@ -61,41 +57,22 @@ class Partida {
         "Resposta incorreta. Alternativa correta: ${itens[pergunta.indiceCorreto]}",
       );
     }
+    print('');
   }
 
-  // Método que mostra o placar (ranking) ao final da partida
+  // Método que mostra o placar ao final da partida
   void mostrarPlacar() {
-    List<Jogador> ranking = List.from(jogadores);
+    print("=== Placar ===");
 
-    ranking.sort((a, b) => b.pontos.compareTo(a.pontos));
+    int totalPontos = perguntas.fold(
+      0,
+      (total, pergunta) => total + pergunta.dificuldade.pontos,
+    );
 
-    print("=== Placar da partida ===");
-
-    for (int i = 0; i < ranking.length; i++) {
-      Jogador jogador = ranking[i];
-
-      int indiceOriginal = jogadores.indexOf(jogador);
-
-      List<Pergunta> perguntasDoJogador = [];
-
-      for (
-        int j = indiceOriginal;
-        j < perguntas.length;
-        j += jogadores.length
-      ) {
-        perguntasDoJogador.add(perguntas[j]);
-      }
-
-      int totalPontos = perguntasDoJogador.fold(
-        0,
-        (total, pergunta) => total + pergunta.dificuldade.pontos,
-      );
-
-      print(
-        "${i + 1}º ${jogador.nome}: "
-        "${jogador.pontos}/$totalPontos pontos, "
-        "${jogador.acertos}/${perguntasDoJogador.length} acertos",
-      );
-    }
+    print(
+      "${jogador.nome}: "
+      "${jogador.pontos}/$totalPontos pontos, "
+      "${jogador.acertos}/${perguntas.length} acertos",
+    );
   }
 }

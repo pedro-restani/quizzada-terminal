@@ -10,7 +10,7 @@ import 'package:quizzada_terminal/data/servidor_indisponivel_exception.dart';
 
 Future<void> main() async {
   // Criando o servidor fictício
-  final servico = FakeQuizService();
+  final servico = FakeQuizService(1);
 
   // Coletando o nome do jogador principal
   String nome = '';
@@ -108,6 +108,8 @@ Future<void> main() async {
     }
   }
 
+  print('');
+
   // Filtrando as perguntas com base no nível de dificuldade escolhido
   final perguntasFiltradas = perguntas.where((pergunta) {
     return switch (opcaoDificuldade) {
@@ -125,7 +127,7 @@ Future<void> main() async {
 
   // Criando a partida
   final partida = Partida(
-    jogadores: jogadores,
+    jogador: jogadores.first,
     perguntas: perguntasEmbaralhadas,
   );
 
@@ -136,11 +138,6 @@ Future<void> main() async {
     indicePergunta++
   ) {
     Pergunta pergunta = partida.perguntas[indicePergunta];
-
-    int indiceJogador = indicePergunta % partida.jogadores.length;
-    Jogador jogadorAtual = partida.jogadores[indiceJogador];
-
-    print("\n=== Vez de ${jogadorAtual.nome} ===");
 
     partida.apresentarPergunta(pergunta, indicePergunta + 1);
 
@@ -156,7 +153,7 @@ Future<void> main() async {
           return;
         }
 
-        partida.verificarResposta(jogadorAtual, pergunta, indiceResposta);
+        partida.verificarResposta(pergunta, indiceResposta);
         respostaValida = true;
       } on RespostaInvalidaException catch (e) {
         print(e);
@@ -164,12 +161,10 @@ Future<void> main() async {
     }
   }
 
-  print("");
-
   // Mostrando o placar final
   partida.mostrarPlacar();
 
-  // Mostrando o ranking
+  // Mostrando o ranking geral
   ranking.sort((a, b) => b.pontos.compareTo(a.pontos));
   print('\n=== Ranking Geral ===');
   for (int i = 0; i < ranking.length; i++) {

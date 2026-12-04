@@ -5,14 +5,14 @@ class FakeQuizService implements QuizService {
   final int falhasAntesDeResponder;
   int _tentativas = 0;
 
-  FakeQuizService({this.falhasAntesDeResponder = 0});
+  FakeQuizService(this.falhasAntesDeResponder);
 
   @override
   Future<List<Map<String, dynamic>>> buscarPerguntas() async {
     await Future.delayed(Duration(seconds: 2));
     _tentativas++;
     if (_tentativas <= falhasAntesDeResponder) {
-      throw ServidorIndisponivelException('O serviço não respondeu.');
+      throw ServidorIndisponivelException('O servidor não respondeu.');
     }
     return [
       {
@@ -117,9 +117,9 @@ class FakeQuizService implements QuizService {
   Future<List<Map<String, dynamic>>> buscarRanking() async {
     await Future.delayed(Duration(seconds: 3));
     return [
-      {'nome': 'Luiz', 'pontos': 90},
-      {'nome': 'João', 'pontos': 60},
-      {'nome': 'Miguel', 'pontos': 30},
+      {'nome': 'Bia', 'pontos': 90},
+      {'nome': 'Caio', 'pontos': 60},
+      {'nome': 'Duda', 'pontos': 30},
     ];
   }
 
