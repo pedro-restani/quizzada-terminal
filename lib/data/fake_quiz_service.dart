@@ -11,7 +11,7 @@ class FakeQuizService implements QuizService {
   Future<List<Map<String, dynamic>>> buscarPerguntas() async {
     await Future.delayed(Duration(seconds: 2));
     _tentativas++;
-    if (_tentativas <= falhasAntesDeResponder){
+    if (_tentativas <= falhasAntesDeResponder) {
       throw ServidorIndisponivelException('O serviço não respondeu.');
     }
     return [
@@ -117,18 +117,18 @@ class FakeQuizService implements QuizService {
   Future<List<Map<String, dynamic>>> buscarRanking() async {
     await Future.delayed(Duration(seconds: 3));
     return [
-      {'nome': 'Bia', 'pontos': 90},
-      {'nome': 'Caio', 'pontos': 68},
-      {'nome': 'Duda', 'pontos': 38},
+      {'nome': 'Luiz', 'pontos': 90},
+      {'nome': 'João', 'pontos': 60},
+      {'nome': 'Miguel', 'pontos': 30},
     ];
   }
 
   @override
   Stream<String> jogadoresEntrando() async* {
     final nomes = ['Bia', 'Caio', 'Duda'];
-    for (final nome in nomes){
+    for (final nome in nomes) {
       await Future.delayed(Duration(seconds: 1));
-      yield nome; 
+      yield nome;
     }
   }
 }

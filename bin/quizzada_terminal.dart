@@ -42,7 +42,7 @@ Future<void> main() async {
     print('$nomeJogador entrou (${jogadores.length} na sala)');
   }
 
-  // Perguntas
+  // Obtendo as perguntas e o ranking por meio do servidor fictício
   List<Map<String, dynamic>>? dadosPerguntas;
   List<Map<String, dynamic>>? dadosRanking;
   final cronometro = Stopwatch();
@@ -74,6 +74,9 @@ Future<void> main() async {
   }
 
   final perguntas = dadosPerguntas.map(Pergunta.fromMap).toList();
+  final ranking = dadosRanking.map(Jogador.fromMap).toList();
+
+  ranking.add(jogadores.first);
 
   // Coletando o nível de dificuldade selecionado
   int? opcaoDificuldade;
@@ -165,4 +168,16 @@ Future<void> main() async {
 
   // Mostrando o placar final
   partida.mostrarPlacar();
+
+  // Mostrando o ranking
+  ranking.sort((a, b) => b.pontos.compareTo(a.pontos));
+  print('\n=== Ranking Geral ===');
+  for (int i = 0; i < ranking.length; i++) {
+    final jogador = ranking[i];
+    String identificacao = '';
+    if (jogador.nome == jogadores.first.nome) {
+      identificacao = ' (você)';
+    }
+    print('${i + 1}º ${jogador.nome}: ${jogador.pontos} pontos$identificacao');
+  }
 }

@@ -2,7 +2,7 @@ class ServidorIndisponivelException implements Exception {
   final String mensagem;
 
   ServidorIndisponivelException(this.mensagem);
-  
-  @override 
+
+  @override
   String toString() => mensagem;
 }

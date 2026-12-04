@@ -69,7 +69,7 @@ class Partida {
 
     ranking.sort((a, b) => b.pontos.compareTo(a.pontos));
 
-    print("=== Ranking ===");
+    print("=== Placar da partida ===");
 
     for (int i = 0; i < ranking.length; i++) {
       Jogador jogador = ranking[i];
