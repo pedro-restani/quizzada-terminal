@@ -125,7 +125,7 @@ class FakeQuizService implements QuizService {
 
   @override
   Stream<String> jogadoresEntrando() async* {
-    final nomes = ['Bia', 'Caio', 'Duda'];
+    final nomes = ['Bia', 'Caio', 'Duda', '-Caio'];
     for (final nome in nomes) {
       await Future.delayed(Duration(seconds: 1));
       yield nome;

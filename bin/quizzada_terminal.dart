@@ -31,15 +31,25 @@ Future<void> main() async {
     }
   }
 
-  final jogadores = <Jogador>[Jogador(nome: nome)];
+  final jogadorPrincipal = Jogador(nome: nome);
 
   // Simulando entrada de outros jogadores na partida
   print('\nSala aberta. Esperando os outros jogadores...');
 
-  await for (final nomeJogador in servico.jogadoresEntrando()) {
-    jogadores.add(Jogador(nome: nomeJogador));
+  int totalJogadores = 1;
 
-    print('$nomeJogador entrou (${jogadores.length} na sala)');
+  List<String> jogadoresQueSairam = [];
+
+  await for (final evento in servico.jogadoresEntrando()) {
+    if (evento.startsWith('-')) {
+      totalJogadores--;
+      String nomeJogador = evento.substring(1);
+      jogadoresQueSairam.add(nomeJogador);
+      print('${evento.substring(1)} saiu ($totalJogadores na sala)');
+    } else {
+      totalJogadores++;
+      print('$evento entrou ($totalJogadores na sala)');
+    }
   }
 
   // Obtendo as perguntas e o ranking por meio do servidor fictício
@@ -76,7 +86,8 @@ Future<void> main() async {
   final perguntas = dadosPerguntas.map(Pergunta.fromMap).toList();
   final ranking = dadosRanking.map(Jogador.fromMap).toList();
 
-  ranking.add(jogadores.first);
+  ranking.removeWhere((jogador) => jogadoresQueSairam.contains(jogador.nome));
+  ranking.add(jogadorPrincipal);
 
   // Coletando o nível de dificuldade selecionado
   int? opcaoDificuldade;
@@ -127,7 +138,7 @@ Future<void> main() async {
 
   // Criando a partida
   final partida = Partida(
-    jogador: jogadores.first,
+    jogador: jogadorPrincipal,
     perguntas: perguntasEmbaralhadas,
   );
 
@@ -141,10 +152,14 @@ Future<void> main() async {
 
     partida.apresentarPergunta(pergunta, indicePergunta + 1);
 
+    final cronometroResposta = Stopwatch();
+    cronometroResposta.start();
+
     // Validando as respostas de cada pergunta
     bool respostaValida = false;
+    bool tempoEsgotado = false;
 
-    while (!respostaValida) {
+    while (!respostaValida && !tempoEsgotado) {
       try {
         int? indiceResposta = partida.validarEntrada();
 
@@ -153,12 +168,25 @@ Future<void> main() async {
           return;
         }
 
+        if (cronometroResposta.elapsed > const Duration(seconds: 15)) {
+          tempoEsgotado = true;
+          print('Tempo esgotado! Você não pontuou nessa pergunta.');
+          continue;
+        }
+
         partida.verificarResposta(pergunta, indiceResposta);
         respostaValida = true;
       } on RespostaInvalidaException catch (e) {
-        print(e);
+        if (cronometroResposta.elapsed > const Duration(seconds: 15)) {
+          tempoEsgotado = true;
+          print('Tempo esgotado! Você não pontuou nessa pergunta.');
+        } else {
+          print(e);
+        }
       }
     }
+
+    cronometroResposta.stop();
   }
 
   // Mostrando o placar final
@@ -170,7 +198,7 @@ Future<void> main() async {
   for (int i = 0; i < ranking.length; i++) {
     final jogador = ranking[i];
     String identificacao = '';
-    if (identical(jogador, jogadores.first)) {
+    if (identical(jogador, jogadorPrincipal)) {
       identificacao = ' (você)';
     }
     print('${i + 1}º ${jogador.nome}: ${jogador.pontos} pontos$identificacao');
