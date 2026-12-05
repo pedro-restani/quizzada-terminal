@@ -9,7 +9,9 @@ class DadosQuiz {
 
   DadosQuiz({required this.perguntas, required this.ranking});
 
-  // Método que obtém os dados necessários para o quiz, provenientes do servidor fictício
+  /// Carrega perguntas e ranking em paralelo.
+  ///
+  /// Retorna `null` se o servidor estiver indisponível nas três tentativas.
   static Future<DadosQuiz?> carregar(QuizService servidor) async {
     final cronometro = Stopwatch();
 

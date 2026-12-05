@@ -1,7 +1,7 @@
 import 'jogador.dart';
 
 class Ranking {
-  // Método que monta e exibe o ranking geral após a partida.
+  /// Monta e exibe o ranking geral com a pontuação final do jogador.
   static void mostrar({
     required List<Jogador> jogadores,
     required List<String> jogadoresQueSairam,
@@ -9,6 +9,7 @@ class Ranking {
   }) {
     final ranking = jogadores.toList();
 
+    // Exclui desistentes antes de incluir o jogador, que pode ter o mesmo nome.
     ranking.removeWhere((jogador) => jogadoresQueSairam.contains(jogador.nome));
     ranking.add(jogadorPrincipal);
     ranking.sort((a, b) => b.pontos.compareTo(a.pontos));

@@ -1,4 +1,5 @@
 class Sala {
+  /// Acompanha a sala até o stream terminar e retorna os nomes de quem saiu.
   Future<List<String>> aguardarJogadores(Stream<String> eventos) async {
     print('\nSala aberta. Esperando os outros jogadores...');
 

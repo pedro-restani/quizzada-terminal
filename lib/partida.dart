@@ -10,10 +10,9 @@ class Partida {
   final List<Pergunta> perguntas;
   static const List<String> itens = ['A', 'B', 'C', 'D'];
 
-  // Construtor padrão
   Partida({required this.jogador, required this.perguntas});
 
-  // Método que filtra as perguntas com base no nível de dificuldade escolhido e embaralha as alternativas de cada uma
+  /// Filtra por dificuldade e embaralha as alternativas de cada pergunta.
   static List<Pergunta> prepararPerguntas(
     List<Pergunta> perguntas,
     int opcaoDificuldade,
@@ -32,7 +31,6 @@ class Partida {
         .toList();
   }
 
-  // Método que gera a interface de cada pergunta
   void apresentarPergunta(Pergunta pergunta, int numero) {
     print(
       "Pergunta $numero/${perguntas.length} (${pergunta.dificuldade.name}, ${pergunta.dificuldade.pontos} pts)",
@@ -45,7 +43,10 @@ class Partida {
     }
   }
 
-  // Método que valida a resposta para cada pergunta
+  /// Lê a alternativa escolhida e retorna seu índice.
+  ///
+  /// Retorna `null` no fim da entrada e lança
+  /// [RespostaInvalidaException] para opções inválidas.
   int? validarEntrada() {
     stdout.write('Sua resposta: ');
     String? resposta = stdin.readLineSync();
@@ -66,7 +67,6 @@ class Partida {
     return indiceResposta;
   }
 
-  // Método que verifica se a resposta escolhida é a correta
   void verificarResposta(Pergunta pergunta, int indiceResposta) {
     if (pergunta.indiceCorreto == indiceResposta) {
       jogador.pontos += pergunta.dificuldade.pontos;
@@ -80,8 +80,8 @@ class Partida {
     print('');
   }
 
-  // Método que gerencia a interface das perguntas
-  bool jogar() {
+  /// Conduz as perguntas e retorna `false` se a entrada for encerrada.
+  bool perguntar() {
     for (
       int indicePergunta = 0;
       indicePergunta < perguntas.length;
@@ -91,7 +91,6 @@ class Partida {
 
       apresentarPergunta(pergunta, indicePergunta + 1);
 
-      // Validando as respostas de cada pergunta
       bool respostaValida = false;
 
       while (!respostaValida) {
@@ -113,7 +112,6 @@ class Partida {
     return true;
   }
 
-  // Método que mostra o placar ao final da partida
   void mostrarPlacar() {
     print("=== Placar ===");
 

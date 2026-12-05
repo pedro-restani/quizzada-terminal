@@ -6,7 +6,6 @@ class Pergunta {
   final int indiceCorreto;
   final Dificuldade dificuldade;
 
-  // Construtor padrão
   Pergunta({
     required this.texto,
     required this.alternativas,
@@ -14,7 +13,7 @@ class Pergunta {
     required this.dificuldade,
   });
 
-  // Método que embaralha as alternativas de uma pergunta
+  /// Embaralha as alternativas e ajusta o índice da resposta correta.
   Pergunta embaralharAlternativas() {
     List<int> indices = List.generate(alternativas.length, (index) => index);
 
@@ -34,7 +33,6 @@ class Pergunta {
     );
   }
 
-  // Construtor factory fromMap
   factory Pergunta.fromMap(Map<String, dynamic> mapa) {
     return Pergunta(
       texto: mapa['texto'] as String,

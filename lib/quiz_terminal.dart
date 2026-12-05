@@ -10,7 +10,6 @@ import 'package:quizzada_terminal/sala.dart';
 import 'package:quizzada_terminal/ranking.dart';
 
 class QuizTerminal {
-  // Método que coleta a opção de servidor desejada
   int? _escolherServidor() {
     int? opcaoServidor;
 
@@ -40,7 +39,6 @@ class QuizTerminal {
     return opcaoServidor;
   }
 
-  // Método que coleta o nome do jogador principal
   String? _lerNome() {
     String nome = '';
 
@@ -63,7 +61,6 @@ class QuizTerminal {
     return nome;
   }
 
-  // Método que coleta o nível de dificuldade desejado
   int? _escolherDificuldade() {
     int? opcaoDificuldade;
 
@@ -98,14 +95,13 @@ class QuizTerminal {
     return opcaoDificuldade;
   }
 
+  /// Coordena uma sessão do quiz, da escolha do servidor ao ranking final.
   Future<void> executar() async {
-    // Coletando o tipo de servidor
     final opcaoServidor = _escolherServidor();
     if (opcaoServidor == null) {
       return;
     }
 
-    // Criando o servidor fictício
     final QuizService servidor;
     if (opcaoServidor == 1) {
       servidor = FakeQuizService(falhasAntesDeResponder: 1);
@@ -113,7 +109,6 @@ class QuizTerminal {
       servidor = FakeLentoQuizService(falhasAntesDeResponder: 1);
     }
 
-    // Coletando o nome do jogador principal
     final nome = _lerNome();
     if (nome == null) {
       return;
@@ -121,13 +116,11 @@ class QuizTerminal {
 
     final jogadorPrincipal = Jogador(nome: nome);
 
-    // Monitorando a entrada/saída de outros jogadores na sala
     final sala = Sala();
     final jogadoresQueSairam = await sala.aguardarJogadores(
       servidor.jogadoresEntrando(),
     );
 
-    // Obtendo dados do servidor fictício
     final dados = await DadosQuiz.carregar(servidor);
 
     if (dados == null) {
@@ -137,33 +130,27 @@ class QuizTerminal {
 
     final perguntas = dados.perguntas;
 
-    // Coletando o nível de dificuldade selecionado
     final opcaoDificuldade = _escolherDificuldade();
     if (opcaoDificuldade == null) {
       return;
     }
 
-    // Definindo as perguntas da partida
     final perguntasEmbaralhadas = Partida.prepararPerguntas(
       perguntas,
       opcaoDificuldade,
     );
 
-    // Criando a partida
     final partida = Partida(
       jogador: jogadorPrincipal,
       perguntas: perguntasEmbaralhadas,
     );
 
-    // Gerenciando a interface da partida
-    if (!partida.jogar()) {
+    if (!partida.perguntar()) {
       return;
     }
 
-    // Mostrando o placar final
     partida.mostrarPlacar();
 
-    // Mostrando o ranking geral
     Ranking.mostrar(
       jogadores: dados.ranking,
       jogadoresQueSairam: jogadoresQueSairam,
