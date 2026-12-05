@@ -48,11 +48,19 @@ Ao iniciar o programa, siga estas etapas:
 
 As respostas aceitam letras maiúsculas ou minúsculas, além de espaços antes ou depois da letra. Entradas inválidas são rejeitadas e solicitadas novamente.
 
+## Demonstração em vídeo
+
+[Assistir à demonstração do Quizzada Terminal](https://drive.google.com/drive/folders/1T8QTS04-oGFitrMNZqn-J0l79IXR8Jft?usp=drive_link)
+
 ## Funcionalidades e pontuação
 
 Antes da partida, o servidor simulado anuncia as entradas e saídas de participantes na sala de espera. Quem sai é removido da contagem da sala e fica fora do ranking final.
 
-As perguntas e o ranking são carregados em paralelo, e o programa informa o tempo de carregamento. A opção de servidor lento usa atrasos maiores nessa busca e nos eventos da sala. A primeira tentativa falha por padrão para demonstrar a recuperação. Se o servidor continuar indisponível após três tentativas, o programa informa o problema e encerra a execução.
+As perguntas e o ranking são carregados em paralelo, e o programa informa o tempo de carregamento. A opção de servidor lento utiliza atrasos maiores nessa busca e nos eventos da sala.
+
+O servidor simula uma falha na primeira tentativa por padrão. Quando isso acontece, o programa apresenta uma mensagem de erro e tenta novamente, permitindo até três tentativas de carregamento. Se todas falharem, informa a indisponibilidade e encerra sem lançar uma exceção não tratada.
+
+Para testar o encerramento após três falhas, altere temporariamente o parâmetro `falhasAntesDeResponder` para `5` na instanciação do servidor em `lib/quiz_terminal.dart`. Execute o programa e selecione o servidor normal. Após verificar o comportamento, restaure o valor original para `1`.
 
 O jogo tem perguntas de múltipla escolha em três níveis de dificuldade. O jogador pode escolher apenas as fáceis, apenas as difíceis ou todas as dificuldades. As alternativas de cada pergunta são embaralhadas, e o jogo preserva a identificação da resposta correta.
 
