@@ -6,6 +6,7 @@ import 'package:quizzada_terminal/jogador.dart';
 import 'package:quizzada_terminal/partida.dart';
 import 'package:quizzada_terminal/data/fake_quiz_service.dart';
 import 'package:quizzada_terminal/data/fake_lento_quiz_service.dart';
+import 'package:quizzada_terminal/sala.dart';
 
 Future<void> main() async {
   // Coletando o tipo de servidor
@@ -63,24 +64,11 @@ Future<void> main() async {
 
   final jogadorPrincipal = Jogador(nome: nome);
 
-  // Simulando entrada de outros jogadores na partida
-  print('\nSala aberta. Esperando os outros jogadores...');
-
-  int totalJogadores = 1;
-
-  List<String> jogadoresQueSairam = [];
-
-  await for (final evento in servidor.jogadoresEntrando()) {
-    if (evento.startsWith('-')) {
-      totalJogadores--;
-      String nomeJogador = evento.substring(1);
-      jogadoresQueSairam.add(nomeJogador);
-      print('$nomeJogador saiu ($totalJogadores na sala)');
-    } else {
-      totalJogadores++;
-      print('$evento entrou ($totalJogadores na sala)');
-    }
-  }
+  // Monitorando a entrada/saída de outros jogadores na sala
+  final sala = Sala();
+  final jogadoresQueSairam = await sala.aguardarJogadores(
+    servidor.jogadoresEntrando(),
+  );
 
   // Obtendo as perguntas e o ranking por meio do servidor fictício
   final dados = await DadosQuiz.carregar(servidor);
