@@ -3,6 +3,7 @@ import 'dart:io';
 import 'jogador.dart';
 import 'pergunta.dart';
 import 'resposta_invalida_exception.dart';
+import 'dificuldade.dart';
 
 class Partida {
   final Jogador jogador;
@@ -11,6 +12,25 @@ class Partida {
 
   // Construtor padrão
   Partida({required this.jogador, required this.perguntas});
+
+  // Método que filtra as perguntas com base no nível de dificuldade escolhido e embaralha as alternativas de cada uma
+  static List<Pergunta> prepararPerguntas(
+    List<Pergunta> perguntas,
+    int opcaoDificuldade,
+  ) {
+    final perguntasFiltradas = perguntas.where((pergunta) {
+      return switch (opcaoDificuldade) {
+        1 => pergunta.dificuldade == Dificuldade.facil,
+        2 => pergunta.dificuldade == Dificuldade.dificil,
+        3 => true,
+        _ => false,
+      };
+    }).toList();
+
+    return perguntasFiltradas
+        .map((pergunta) => pergunta.embaralharAlternativas())
+        .toList();
+  }
 
   // Método que gera a interface de cada pergunta
   void apresentarPergunta(Pergunta pergunta, int numero) {
@@ -58,6 +78,39 @@ class Partida {
       );
     }
     print('');
+  }
+
+  // Método que gerencia a interface das perguntas
+  bool jogar() {
+    for (
+      int indicePergunta = 0;
+      indicePergunta < perguntas.length;
+      indicePergunta++
+    ) {
+      Pergunta pergunta = perguntas[indicePergunta];
+
+      apresentarPergunta(pergunta, indicePergunta + 1);
+
+      // Validando as respostas de cada pergunta
+      bool respostaValida = false;
+
+      while (!respostaValida) {
+        try {
+          int? indiceResposta = validarEntrada();
+
+          if (indiceResposta == null) {
+            print("\nEntrada encerrada. Partida cancelada.");
+            return false;
+          }
+
+          verificarResposta(pergunta, indiceResposta);
+          respostaValida = true;
+        } on RespostaInvalidaException catch (e) {
+          print(e);
+        }
+      }
+    }
+    return true;
   }
 
   // Método que mostra o placar ao final da partida

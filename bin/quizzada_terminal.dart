@@ -1,13 +1,10 @@
 import 'dart:io';
 
+import 'package:quizzada_terminal/data/dados_quiz.dart';
 import 'package:quizzada_terminal/data/quiz_service.dart';
-import 'package:quizzada_terminal/dificuldade.dart';
 import 'package:quizzada_terminal/jogador.dart';
 import 'package:quizzada_terminal/partida.dart';
-import 'package:quizzada_terminal/pergunta.dart';
-import 'package:quizzada_terminal/resposta_invalida_exception.dart';
 import 'package:quizzada_terminal/data/fake_quiz_service.dart';
-import 'package:quizzada_terminal/data/servidor_indisponivel_exception.dart';
 import 'package:quizzada_terminal/data/fake_lento_quiz_service.dart';
 
 Future<void> main() async {
@@ -38,11 +35,11 @@ Future<void> main() async {
   print('');
 
   // Criando o servidor fictício
-  final QuizService servico;
+  final QuizService servidor;
   if (opcaoServidor == 1) {
-    servico = FakeQuizService(falhasAntesDeResponder: 1);
+    servidor = FakeQuizService(falhasAntesDeResponder: 1);
   } else {
-    servico = FakeLentoQuizService(falhasAntesDeResponder: 1);
+    servidor = FakeLentoQuizService(falhasAntesDeResponder: 1);
   }
 
   // Coletando o nome do jogador principal
@@ -73,7 +70,7 @@ Future<void> main() async {
 
   List<String> jogadoresQueSairam = [];
 
-  await for (final evento in servico.jogadoresEntrando()) {
+  await for (final evento in servidor.jogadoresEntrando()) {
     if (evento.startsWith('-')) {
       totalJogadores--;
       String nomeJogador = evento.substring(1);
@@ -86,38 +83,15 @@ Future<void> main() async {
   }
 
   // Obtendo as perguntas e o ranking por meio do servidor fictício
-  List<Map<String, dynamic>>? dadosPerguntas;
-  List<Map<String, dynamic>>? dadosRanking;
-  final cronometro = Stopwatch();
+  final dados = await DadosQuiz.carregar(servidor);
 
-  for (int tentativa = 1; tentativa <= 3; tentativa++) {
-    cronometro.reset();
-    cronometro.start();
-
-    try {
-      print('Carregando perguntas e ranking... (tentativa $tentativa)');
-      final resultados = await Future.wait([
-        servico.buscarPerguntas(),
-        servico.buscarRanking(),
-      ]);
-      cronometro.stop();
-      dadosPerguntas = resultados[0];
-      dadosRanking = resultados[1];
-      print('Carregado em ${cronometro.elapsed.inSeconds} segundos');
-      break;
-    } on ServidorIndisponivelException catch (e) {
-      cronometro.stop();
-      print('Erro: $e');
-    }
-  }
-
-  if (dadosPerguntas == null || dadosRanking == null) {
-    print('Não foi possível carregar as perguntas. Encerrando jogo.');
+  if (dados == null) {
+    print('Não foi possível carregar as perguntas. Encerrando o jogo.');
     return;
   }
 
-  final perguntas = dadosPerguntas.map(Pergunta.fromMap).toList();
-  final ranking = dadosRanking.map(Jogador.fromMap).toList();
+  final perguntas = dados.perguntas;
+  final ranking = dados.ranking;
 
   ranking.removeWhere((jogador) => jogadoresQueSairam.contains(jogador.nome));
   ranking.add(jogadorPrincipal);
@@ -154,20 +128,11 @@ Future<void> main() async {
 
   print('');
 
-  // Filtrando as perguntas com base no nível de dificuldade escolhido
-  final perguntasFiltradas = perguntas.where((pergunta) {
-    return switch (opcaoDificuldade) {
-      1 => pergunta.dificuldade == Dificuldade.facil,
-      2 => pergunta.dificuldade == Dificuldade.dificil,
-      3 => true,
-      _ => false,
-    };
-  }).toList();
-
-  // Embaralhando as alternativas de cada pergunta
-  final perguntasEmbaralhadas = perguntasFiltradas
-      .map((pergunta) => pergunta.embaralharAlternativas())
-      .toList();
+  // Definindo as perguntas da partida
+  final perguntasEmbaralhadas = Partida.prepararPerguntas(
+    perguntas,
+    opcaoDificuldade,
+  );
 
   // Criando a partida
   final partida = Partida(
@@ -176,33 +141,8 @@ Future<void> main() async {
   );
 
   // Gerenciando a interface da partida
-  for (
-    int indicePergunta = 0;
-    indicePergunta < partida.perguntas.length;
-    indicePergunta++
-  ) {
-    Pergunta pergunta = partida.perguntas[indicePergunta];
-
-    partida.apresentarPergunta(pergunta, indicePergunta + 1);
-
-    // Validando as respostas de cada pergunta
-    bool respostaValida = false;
-
-    while (!respostaValida) {
-      try {
-        int? indiceResposta = partida.validarEntrada();
-
-        if (indiceResposta == null) {
-          print("\nEntrada encerrada. Partida cancelada.");
-          return;
-        }
-
-        partida.verificarResposta(pergunta, indiceResposta);
-        respostaValida = true;
-      } on RespostaInvalidaException catch (e) {
-        print(e);
-      }
-    }
+  if (!partida.jogar()) {
+    return;
   }
 
   // Mostrando o placar final
