@@ -7,6 +7,7 @@ import 'package:quizzada_terminal/partida.dart';
 import 'package:quizzada_terminal/data/fake_quiz_service.dart';
 import 'package:quizzada_terminal/data/fake_lento_quiz_service.dart';
 import 'package:quizzada_terminal/sala.dart';
+import 'package:quizzada_terminal/ranking.dart';
 
 Future<void> main() async {
   // Coletando o tipo de servidor
@@ -70,7 +71,7 @@ Future<void> main() async {
     servidor.jogadoresEntrando(),
   );
 
-  // Obtendo as perguntas e o ranking por meio do servidor fictício
+  // Obtendo dados do servidor fictício
   final dados = await DadosQuiz.carregar(servidor);
 
   if (dados == null) {
@@ -79,10 +80,6 @@ Future<void> main() async {
   }
 
   final perguntas = dados.perguntas;
-  final ranking = dados.ranking;
-
-  ranking.removeWhere((jogador) => jogadoresQueSairam.contains(jogador.nome));
-  ranking.add(jogadorPrincipal);
 
   // Coletando o nível de dificuldade selecionado
   int? opcaoDificuldade;
@@ -137,14 +134,9 @@ Future<void> main() async {
   partida.mostrarPlacar();
 
   // Mostrando o ranking geral
-  ranking.sort((a, b) => b.pontos.compareTo(a.pontos));
-  print('\n=== Ranking Geral ===');
-  for (int i = 0; i < ranking.length; i++) {
-    final jogador = ranking[i];
-    String identificacao = '';
-    if (identical(jogador, jogadorPrincipal)) {
-      identificacao = ' (você)';
-    }
-    print('${i + 1}º ${jogador.nome}: ${jogador.pontos} pontos$identificacao');
-  }
+  Ranking.mostrar(
+    jogadores: dados.ranking,
+    jogadoresQueSairam: jogadoresQueSairam,
+    jogadorPrincipal: jogadorPrincipal,
+  );
 }
